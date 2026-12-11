@@ -1495,9 +1495,10 @@ tbody.innerHTML = Object.entries(grupos).map(([idPedido, grupo]) => {
 
   const badgeClass = estadoGrupo.toLowerCase();
 
-  const idsPendientes = grupo
+    const idsPendientes = grupo
   .filter(c =>
-    String(c.Estado_Pago || '').trim().toUpperCase() === 'PENDIENTE'
+    String(c.Estado_Pago || '').trim().toUpperCase() === 'PENDIENTE' ||
+    String(c.Estado_Pago || '').trim().toUpperCase() === 'PENDIENTE_PROPIETARIA'
   )
   .map(c => c.ID_Compra);
 
