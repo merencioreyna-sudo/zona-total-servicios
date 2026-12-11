@@ -1054,7 +1054,7 @@ ${
         let intentos = 0;
     const esperar = setInterval(function() {
       intentos++;
-      if (productosBackend.length > 0 || intentos > 100) { // 35 segundos máximo
+      if (productosBackend.length > 0 || intentos > 600) { // 35 segundos máximo
         clearInterval(esperar);
         
         // Actualizar el texto del contador con el número real de productos
@@ -1942,12 +1942,16 @@ guardarSesion();
 // No pudo entrar ni como revendedor activo ni como cliente.
 // Si existe como revendedor PENDIENTE o INACTIVO,
 // mostramos el mensaje que devolvió el backend.
-loginError.textContent =
+const mensajeError = 
   datosRevendedor.mensaje ||
   datosCliente.mensaje ||
   'Usuario, correo o contraseña incorrectos.';
 
-loginError.style.display = 'block';
+cerrarModal(modalLoginOverlay); // <--- ESTA ES LA LÍNEA NUEVA
+
+openModal('Acceso denegado', mensajeError, 'Entendido');
+
+loginError.style.display = 'none';
 return;
 
     } catch (error) {
@@ -2173,6 +2177,7 @@ const totalCompra = cart.reduce((total, producto) => {
 }, 0);
 
 const idsCompras = [];
+let datosCompra = null;
 
 const idPedido =
   'PED-' +
@@ -2201,7 +2206,7 @@ idPedido: idPedido
     })
   });
 
-  const datosCompra = await respuestaCompra.json();
+        datosCompra = await respuestaCompra.json();
 
   if (!datosCompra.ok) {
     openModal(
@@ -2214,7 +2219,6 @@ idPedido: idPedido
 
   idsCompras.push(datosCompra.idCompra);
 }
-
 vaciarCarrito();
 
 const idCompraActual = idsCompras.join(', ');
@@ -2223,9 +2227,14 @@ if (pagoIdCompra) {
   pagoIdCompra.textContent = `Compra: ${idCompraActual}`;
 }
 
+if (datosCompra && datosCompra.telefonoWhatsApp) {
+  currentUser.telefonoVendedor = datosCompra.telefonoWhatsApp;
+}
+
+
 if (modalPagoActionBtn) {
   modalPagoActionBtn.onclick = function() {
-    const telefonoWhatsApp = String(currentUser.telefonoVendedor || '')
+           const telefonoWhatsApp = String(currentUser.telefonoVendedor || '')
       .replace(/\D/g, '');
 
     if (!telefonoWhatsApp) {
